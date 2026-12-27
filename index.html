@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Embodied FC · 联赛积分榜与赛果</title>
+<style>:root {
+  color-scheme: dark;
+  --lime: #c9f169;
+  --muted: #adc1b6;
+  --line: #2e453b;
+  --blue: #94c5ff;
+  --red: #ffa895;
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #f1f7ef;
+  background: #0b1512;
+}
+* { box-sizing: border-box; }
+body, h1, h2, p, ul { margin: 0; }
+body { background: radial-gradient(ellipse at 25% 0, #1a382c, transparent 44rem); min-height: 100vh; }
+main { max-width: 68rem; margin: auto; padding: 0 clamp(1rem, 4vw, 3rem) 4rem; }
+header { position: relative; padding: 3.5rem 0 1.8rem; overflow: hidden; isolation: isolate; }
+.brand, .summary, .heading, .heading p { display: flex; align-items: center; }
+.brand { gap: .6rem; font-weight: 750; letter-spacing: -.02em; font-size: 1.15rem; }
+.brand svg { display: block; width: 2rem; height: 2rem; }
+.pitch { position: absolute; right: 0; bottom: -26%; width: 42%; color: #79ad86; opacity: .23; transform: rotate(-14deg); z-index: -1; }
+h1 { margin: 1.2rem 0 .8rem; font-size: clamp(2.2rem, 6vw, 3.5rem); line-height: 1.15; }
+.summary { gap: 1rem; color: #c6d9cc; font-size: .95rem; }
+.summary span + span { border-left: 1px solid #547164; padding-left: 1rem; line-height: 1; }
+.panel { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #13241e; }
+table { table-layout: fixed; width: 100%; border-collapse: collapse; }
+th, td { padding: 1rem .25rem; text-align: center; overflow-wrap: anywhere; }
+thead { background: #1c342b; color: #c1d3c9; font-size: .85rem; }
+thead th { width: 8%; font-weight: 550; }
+th:nth-child(2) { width: auto; text-align: left; padding-left: .75rem; }
+tbody tr, li + li { border-top: 1px solid var(--line); }
+tbody td:first-child { color: var(--muted); }
+tbody td:last-child:not(.empty) { font-size: 1.25rem; font-weight: 750; color: var(--lime); }
+.rules { margin-top: .8rem; font-size: .85rem; color: var(--muted); text-align: right; }
+.heading { margin: 2rem 0 1rem; justify-content: space-between; }
+h2 { font-size: 1.45rem; }
+.heading p { gap: 1rem; color: var(--muted); font-size: .85rem; }
+ul { padding: 0; list-style: none; }
+li { display: grid; grid-template-columns: 1fr auto 1fr; gap: clamp(.6rem, 3vw, 2rem); padding: 1.25rem 1rem; align-items: center; }
+li span { font-weight: 600; overflow-wrap: anywhere; }
+li span:first-child { text-align: right; }
+.heading span::before, li span:first-child::after, li span:last-child::before {
+  content: ""; display: inline-block; width: .5rem; height: .5rem; border-radius: 50%;
+  background: var(--blue); margin-right: .45rem; vertical-align: .1em;
+}
+li span:first-child::after { margin: 0 0 0 .45rem; }
+.heading span:last-child::before, li span:last-child::before { background: var(--red); }
+strong { font-size: 1.65rem; line-height: 1.35; white-space: nowrap; min-width: 4ch; text-align: center; }
+.empty { display: block; padding: 2rem 0; color: var(--muted); text-align: center; }
+td.empty { display: table-cell; }
+@media (max-width: 700px) {
+  header { padding: 2rem 0 1.35rem; }
+  .pitch { right: -10%; bottom: 2%; width: 50%; }
+  .summary { font-size: .85rem; gap: .7rem; }
+  .summary span + span { padding-left: .7rem; }
+  table, tbody { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody tr { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: center; padding: .9rem .55rem; row-gap: .85rem; }
+  tbody tr:first-child { border: none; }
+  th, td { padding: 0; font-size: .95rem; }
+  th:nth-child(2) { grid-column: 2 / 6; padding: 0; }
+  td:last-child:not(.empty) { grid-column: 6 / -1; grid-row: 1; text-align: right; padding-right: .45rem; }
+  td:last-child:not(.empty)::after { content: " 分"; font-size: .8rem; }
+  td[data-label]:not(:last-child)::before { display: block; content: attr(data-label); color: var(--muted); font-size: .72rem; }
+  td.empty { grid-column: 1 / -1; }
+  li { padding: 1rem .5rem; font-size: .92rem; }
+  strong { font-size: 1.3rem; }
+}
+</style>
+</head>
+<body><main>
+<header>
+  <div class="brand"><span aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42"><rect x="1" y="1" width="40" height="40" rx="11" fill="#c9f169"/><g fill="#152822"><path d="M9 11h25l-3 5H20l-9 16H5l12-21Zm12 8h9l-3 5h-9Zm-4 8h9l-3 5h-9Z"/></g></svg>
+</span>Embodied FC</div>
+  <h1 id="standings">联赛积分榜</h1>
+  <p class="summary"><span>0 支球队</span><span>已赛 0 场</span><span>共进 0 球</span></p>
+  <svg class="pitch" aria-hidden="true" viewBox="0 0 320 200" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M1 1H319V199H1Z M160 1V199 M1 44H49V156H1 M319 44H271V156H319 M1 75H17V125H1 M319 75H303V125H319"/>
+    <circle cx="160" cy="100" r="31"/><circle cx="160" cy="100" r="2"/>
+  </svg>
+</header>
+<div class="panel"><table aria-labelledby="standings">
+<thead><tr><th scope="col">排名</th><th scope="col">球队</th><th scope="col">已赛</th><th scope="col">胜</th><th scope="col">平</th><th scope="col">负</th><th scope="col">进球</th><th scope="col">失球</th><th scope="col">净胜球</th><th scope="col">积分</th></tr></thead>
+<tbody><tr><td class="empty" colspan="10">暂无参赛球队</td></tr></tbody>
+</table></div>
+<p class="rules">胜 3 分 · 平 1 分 · 负 0 分</p>
+<section aria-labelledby="results">
+  <div class="heading"><h2 id="results">逐场比分</h2><p><span>蓝方</span><span>红方</span></p></div>
+  <ul class="panel"><li class="empty">暂无已计分的比赛</li></ul>
+</section>
+</main></body></html>
